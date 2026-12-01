@@ -24,10 +24,10 @@ async function unofficial() {
 }
 
 export default async function handler(req, res) {
-  let out = null, lastError = null;
+  let out = null, lastError = null, lastStatus = null;
   try { out = await official(); } catch (e) { lastError = 'api'; }
-  if (!out) { try { out = await unofficial(); } catch (e) { lastError = e?.code || 'unofficial'; } }
-  if (!out) return res.status(lastError ? 502 : 404).json({ error: lastError || 'no tracks' });
+  if (!out) { try { out = await unofficial(); } catch (e) { lastError = e?.code || 'unofficial'; lastStatus = e?.status ?? null; } }
+  if (!out) return res.status(lastError ? 502 : 404).json({ error: lastError || 'no tracks', ...(lastStatus ? { status: lastStatus } : {}) });
   res.setHeader('Cache-Control', 's-maxage=15, stale-while-revalidate=30');
   return res.status(200).json(out);
 }
